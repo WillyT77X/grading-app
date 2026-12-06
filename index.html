@@ -1,9 +1,24 @@
+Title: 
+URL: https://raw.githubusercontent.com/WillyT77X/Grader-V2/refs/heads/main/index.html
+Source element: <body>
+---
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Flight Training Competency Grader</title>
+
+<!-- PWA -->
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0f2942" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FTG Grader" />
+<link rel="icon" href="./favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
 <style>
   :root {
     --maxw: 1200px;
@@ -63,8 +78,9 @@
     box-shadow: var(--shadow);
   }
   .session-card h2 { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .profile-subhead { margin-top: 22px !important; padding-top: 18px; border-top: 1px solid var(--line); }
   .session-fields { display: flex; gap: 16px; flex-wrap: wrap; }
-  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
   .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
   .field input, .field select {
     border: 1px solid var(--line);
@@ -84,6 +100,166 @@
     display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     margin-bottom: 20px;
   }
+  /* ── Trainee selector ── */
+  .trainee-tabs {
+    display: flex; gap: 8px;
+    margin-bottom: 20px;
+  }
+  .trainee-tab {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  .trainee-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .trainee-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* ── View selector (Evaluation vs Manoeuvre Training) ── */
+  .view-tabs {
+    display: flex; gap: 6px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--line);
+  }
+  .view-tab {
+    border: none;
+    background: none;
+    color: var(--muted);
+    padding: 10px 18px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: color .12s, border-color .12s;
+  }
+  .view-tab:hover { color: var(--ink); }
+  .view-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── Manoeuvre Training section ── */
+  .mt-section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .mt-section h3 { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: .4px; }
+  .mt-note {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .mt-obj-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .mt-obj-table th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .4px;
+    color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line);
+  }
+  .mt-obj-row td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .mt-obj-text {
+    width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 8px 10px; font: inherit; font-size: 13px; min-height: 38px; resize: vertical;
+  }
+  .mt-status-radios { display: flex; flex-direction: column; gap: 6px; }
+  .mt-status-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+  .mt-remove-btn {
+    border: none; background: none; color: var(--danger-border, #ef4444); cursor: pointer;
+    font-size: 18px; line-height: 1; padding: 4px;
+  }
+  .mt-add-btn {
+    margin-top: 12px; border: 1px dashed var(--accent); background: none; color: var(--accent);
+    border-radius: var(--radius-sm); padding: 8px 14px; cursor: pointer; font: inherit; font-weight: 600; font-size: 13px;
+  }
+  .mt-add-btn:hover { background: rgba(37,99,235,.06); }
+
+  .mt-comp-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .mt-comp-table th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .4px;
+    color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line);
+  }
+  .mt-comp-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 13px; }
+  .mt-comp-table input[type="text"] {
+    width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 8px; font: inherit; font-size: 13px;
+  }
+
+  .mt-comment {
+    width: 100%; min-height: 80px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 10px 12px; font: inherit; font-size: 13px; resize: vertical; margin-top: 10px;
+  }
+
+  .mt-efato-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .mt-efato-row:last-child { border-bottom: none; }
+  .mt-efato-label { font-size: 13px; font-weight: 500; }
+  .mt-efato-choice { display: flex; gap: 16px; }
+  .mt-efato-choice label { display: flex; align-items: center; gap: 5px; font-size: 13px; cursor: pointer; }
+
+  /* ── ELP Assessment ── */
+  .elp-trainer-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .elp-trainer-grid .field { min-width: 0; }
+  .elp-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .elp-table th {
+    text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: .4px;
+    color: var(--muted); padding: 8px 6px; border-bottom: 2px solid var(--line); background: var(--surface-alt);
+  }
+  .elp-table th:first-child, .elp-table th:last-child { text-align: left; }
+  .elp-table td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .elp-table tr:nth-child(odd) td { background: var(--surface-alt); }
+  .elp-crit-label { font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+  .elp-score-cell { text-align: center; }
+  .elp-score-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1.5px solid var(--line); background: var(--surface);
+    color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer;
+    transition: all .1s;
+  }
+  .elp-score-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .elp-score-chip.selected { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .elp-score-chip.selected.low { background: var(--warn-border); border-color: var(--warn-border); color: #3b1d00; }
+  .elp-comment-input { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 7px 9px; font: inherit; font-size: 13px; }
+  .elp-reset-comment {
+    display: block; margin-top: 5px; border: none; background: none;
+    color: var(--accent); cursor: pointer; font: inherit; font-size: 11.5px; padding: 0;
+  }
+  .elp-reset-comment:hover { text-decoration: underline; }
+
+  .elp-overall-box {
+    margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px;
+    background: var(--surface-alt);
+  }
+  .elp-overall-hint { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .elp-passfail { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .elp-passfail-label { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .elp-pf-btn {
+    border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+    padding: 8px 18px; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-weight: 700; font-size: 13px;
+  }
+  .elp-pf-btn.pass.selected { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .elp-pf-btn.fail.selected { background: var(--danger-border); border-color: var(--danger-border); color: #fff; }
+  .elp-pf-suggest { font-size: 12px; color: var(--muted); }
   .btn {
     border: 1px solid var(--line);
     background: var(--surface);
@@ -147,6 +323,23 @@
     flex-wrap: wrap;
   }
   .comp-header h2 { margin: 0; font-size: 14px; font-weight: 600; flex: 1; letter-spacing: -.1px; }
+  .comp-expand-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px;
+    border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.08);
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 12px;
+    transition: transform .15s, background .12s;
+    flex-shrink: 0;
+    order: -1; /* sits before the title */
+  }
+  .comp-expand-btn:hover { background: rgba(255,255,255,.18); }
+  .comp-expand-btn.expanded { transform: rotate(180deg); }
+  .comp-body { display: none; }
+  .comp-body.expanded { display: block; }
   .comp-grade-badge {
     display: flex; align-items: center; gap: 8px;
     background: rgba(255,255,255,.12);
@@ -197,10 +390,9 @@
   .ob-num { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
 
   /* col widths */
-  .col-ob      { width: 35%; }
-  .col-grade   { width: 18%; }
-  .col-outcome { width: 28%; }
-  .col-comment { width: 19%; }
+  .col-ob      { width: 44%; }
+  .col-grade   { width: 22%; }
+  .col-outcome { width: 34%; }
 
   /* ── Grade radios ── */
   .grade-radios { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -307,9 +499,10 @@
     border-radius: var(--radius);
     padding: 20px 24px;
     margin-top: 24px;
-    display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    display: flex; flex-direction: column; gap: 18px;
     box-shadow: var(--shadow-md);
   }
+  .overall-card-top { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
   .overall-card h3 { margin: 0; font-size: 13px; opacity: .7; font-weight: 500; }
   .overall-grade-big { font-size: 52px; font-weight: 900; line-height: 1; }
   .overall-avg-small { font-size: 13px; opacity: .65; }
@@ -317,6 +510,20 @@
   .overall-comp-grid {
     flex: 1; display: flex; gap: 8px; flex-wrap: wrap;
   }
+  .overall-comment-wrap { border-top: 1px solid rgba(255,255,255,.18); padding-top: 16px; }
+  .overall-comment-label { font-size: 11px; font-weight: 600; opacity: .75; margin-bottom: 6px; }
+  .overall-comment {
+    width: 100%; min-height: 70px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    font: inherit; font-size: 13px;
+    resize: vertical;
+    background: rgba(255,255,255,.08);
+    color: #fff;
+  }
+  .overall-comment::placeholder { color: rgba(255,255,255,.45); }
+  .overall-comment:focus { outline: 2px solid #fff; outline-offset: 1px; border-color: #fff; }
   .overall-comp-chip {
     background: rgba(255,255,255,.1);
     border: 1px solid rgba(255,255,255,.15);
@@ -328,12 +535,106 @@
   .overall-comp-chip .occ-title { font-size: 10px; opacity: .6; }
   .overall-comp-chip .occ-grade { font-size: 16px; font-weight: 800; }
   .overall-comp-chip.forced { border-color: #fbbf24; background: rgba(251,191,36,.15); }
+  .overall-comp-chip.ov { border-color: #93c5fd; background: rgba(147,197,253,.18); }
+
+  /* ── Suggestion hint + override badge (competency header) ── */
+  .suggest-hint { font-size: 11px; opacity: .7; }
+  .override-badge {
+    background: #dbeafe; color: #1d4ed8;
+    border: 1px solid #93c5fd;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px; font-weight: 700;
+    display: none;
+  }
+
+  /* ── Final-grade override selector (competency footer) ── */
+  .final-grade-wrap { min-width: 210px; }
+  .final-grade-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .final-grade-label .sug { color: var(--accent); font-weight: 700; }
+  .final-pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .final-pill {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 32px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 15px; font-weight: 800;
+    color: var(--muted);
+    background: var(--surface);
+    cursor: pointer; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: all .1s;
+  }
+  .final-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .final-pill.is-suggested::after {
+    content: ''; position: absolute; top: 3px; right: 3px;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent); opacity: .55;
+  }
+  .final-pill.is-final {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    box-shadow: 0 1px 4px rgba(37,99,235,.35);
+  }
+  .final-pill.is-final.is-suggested::after { background: #fff; opacity: .8; }
+  .final-pill.low.is-final { background: var(--warn-border); border-color: var(--warn-border); }
+  .reset-suggest {
+    background: none; border: none; cursor: pointer;
+    color: var(--accent); font: inherit; font-size: 11px; font-weight: 600;
+    padding: 4px 2px; text-decoration: underline;
+    display: none;
+  }
+  .final-print { display: none; font-size: 12px; font-weight: 700; }
+
+  /* ── Header: suggestion indicator + overall-grade select box ── */
+  .hdr-grade { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .grade-indicator { text-align: right; line-height: 1.2; }
+  .grade-indicator .gi-label { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; opacity: .65; display: block; }
+  .grade-indicator .gi-num { font-size: 26px; font-weight: 900; }
+  .grade-indicator .gi-sub { font-size: 11px; opacity: .6; }
+  .grade-select-box {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 9px;
+    padding: 7px 11px 8px;
+  }
+  .grade-select-box .gsb-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .5px;
+    opacity: .8; margin-bottom: 5px; display: flex; align-items: center; gap: 8px;
+  }
+  .grade-select-box .gsb-ov {
+    background: #fff; color: var(--brand);
+    border-radius: 999px; padding: 1px 7px;
+    font-size: 9px; font-weight: 800; letter-spacing: 0;
+    display: none;
+  }
+  .final-pill.on-dark.low.is-final { background: #f59e0b; border-color: #f59e0b; color: #3b1d00; }
+
+  /* ── Overall override (on navy card) ── */
+  .overall-final { display: flex; flex-direction: column; gap: 8px; }
+  .overall-final-label { font-size: 11px; opacity: .7; }
+  .overall-final-label .sug { opacity: 1; font-weight: 700; }
+  .final-pill.on-dark {
+    background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); color: rgba(255,255,255,.85);
+  }
+  .final-pill.on-dark:hover { border-color: #fff; color: #fff; }
+  .final-pill.on-dark.is-suggested::after { background: #fff; }
+  .final-pill.on-dark.is-final { background: #fff; border-color: #fff; color: var(--brand); }
+  .overall-override-badge {
+    background: rgba(255,255,255,.15); color: #fff;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 999px; padding: 2px 9px;
+    font-size: 11px; font-weight: 700;
+    display: none;
+  }
 
   /* ── Print ── */
   @media print {
     body { background: #fff; font-size: 11px; }
-    .toolbar, .app-header p { display: none !important; }
+    .toolbar, .app-header p, .trainee-tabs { display: none !important; }
     .btn-clear-comp { display: none !important; }
+    .comp-body { display: block !important; }
+    .comp-expand-btn { display: none !important; }
     .page { padding: 8px; }
     .app-header { background: #fff; color: #000; border: 2px solid #000; border-radius: 4px; margin-bottom: 10px; padding: 10px 14px; box-shadow: none; }
     .app-header h1 { font-size: 14px; }
@@ -343,13 +644,25 @@
     .comp-header { background: #1f2937; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 8px 12px; }
     .ob-table th { font-size: 9px; padding: 5px 8px; }
     .ob-table td { padding: 6px 8px; }
-    .grade-radios, .outcome-radios { display: none; }
+    .ob-table .grade-radios, .ob-table .outcome-radios { display: none; }
     .grade-print, .outcome-print { display: block !important; font-weight: 700; }
     .ob-comment { border: none; padding: 0; min-height: 0; resize: none; font-size: 11px; }
     .comp-footer { padding: 8px 12px; }
     .comp-comment { border: none; padding: 0; font-size: 11px; min-height: 0; }
     .overall-card { background: #1f2937; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .rc-toggle { display: none; }
+    .view-tabs { display: none !important; }
+    .mt-section { box-shadow: none; border-radius: 4px; margin-bottom: 10px; padding: 10px 12px; page-break-inside: avoid; }
+    .mt-add-btn, .mt-remove-btn { display: none !important; }
+    .mt-obj-text, .mt-comment { border: none; padding: 0; resize: none; }
+    .elp-trainer-grid { background: none; border: none; padding: 0; }
+    .elp-table th, .elp-table td { padding: 6px 5px; font-size: 10px; }
+    .elp-score-chip { width: 22px; height: 22px; font-size: 10px; }
+    .elp-overall-box { background: none; }
+    .final-pills, .reset-suggest, .overall-override-selector { display: none !important; }
+    .final-print { display: block !important; }
+    .override-badge, .overall-override-badge { border: 1px solid #000 !important; color: #000 !important; background: #fff !important; }
+    .comp-footer .final-grade-wrap { min-width: 0; }
   }
   .grade-print, .outcome-print { display: none; }
 
@@ -422,6 +735,10 @@
     <button class="lock-btn" id="lockBtn">Send Login Link</button>
     <div class="lock-error" id="lockError"></div>
     <div class="lock-success" id="lockSuccess"></div>
+    <div id="codeRow" style="display:none; margin-top:12px;">
+      <input class="lock-input" id="codeInput" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the code from the email" />
+      <button class="lock-btn" id="codeBtn" style="margin-top:8px;">Verify Code</button>
+    </div>
   </div>
   <p class="lock-copyright">© 2026 Roger Blithe. Trial version — not for redistribution or sharing.</p>
 </div>
@@ -443,6 +760,10 @@
   const succEl    = document.getElementById('lockSuccess');
   const logoutBtn = document.getElementById('logoutBtn');
   const lockSub   = document.getElementById('lockSub');
+  const codeRow   = document.getElementById('codeRow');
+  const codeInp   = document.getElementById('codeInput');
+  const codeBtn   = document.getElementById('codeBtn');
+  let pendingEmail = '';
 
   function showApp(user) {
     lock.style.display = 'none';
@@ -494,7 +815,7 @@
       email,
       options: { 
         shouldCreateUser: false,
-        emailRedirectTo: 'https://willyt77x.github.io/grading-app/'
+        emailRedirectTo: 'https://willyt77x.github.io/Grader-V2/'
       }
     });
 
@@ -504,9 +825,36 @@
     if (error) {
       errEl.textContent = 'Error: ' + error.message;
     } else {
-      succEl.textContent = '✓ Login link sent! Check your email and click the link.';
-      lockSub.textContent = 'Check your email for the login link';
+      pendingEmail = email;
+      succEl.textContent = '✓ Email sent! Click the link in the email, or enter the code below.';
+      lockSub.textContent = 'Check your email for the login link or code';
+      codeRow.style.display = 'block';
       inp.value = '';
+    }
+  }
+
+  async function verifyCode() {
+    const code = codeInp.value.trim();
+    if (!pendingEmail) { errEl.textContent = 'Please request a code first.'; return; }
+    if (!code) { errEl.textContent = 'Please enter the code from the email.'; return; }
+    errEl.textContent = '';
+    succEl.textContent = '';
+    codeBtn.disabled = true;
+    codeBtn.textContent = 'Verifying…';
+
+    const { data, error } = await sb.auth.verifyOtp({
+      email: pendingEmail,
+      token: code,
+      type: 'email'
+    });
+
+    codeBtn.disabled = false;
+    codeBtn.textContent = 'Verify Code';
+
+    if (error) {
+      errEl.textContent = 'Error: ' + error.message;
+    } else if (data?.session) {
+      showApp(data.session.user);
     }
   }
 
@@ -518,6 +866,8 @@
 
   btn.addEventListener('click', sendLink);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') sendLink(); });
+  codeBtn.addEventListener('click', verifyCode);
+  codeInp.addEventListener('keydown', e => { if (e.key === 'Enter') verifyCode(); });
 
   init();
 })();
@@ -528,17 +878,13 @@
   <!-- App header -->
   <div class="app-header">
     <h1>Flight Training Competency Grader</h1>
-    <p>EBT / Competency-based grading · Outcomes (TEM) · Root Cause flagging · Offline-capable</p>
+    <p>EBT / Competency-based grading · Outcomes (TEM) · App suggests, trainer sets final grade · Root Cause flagging</p>
   </div>
 
-  <!-- Session info -->
+  <!-- Session info (shared across both trainees) -->
   <div class="session-card">
     <h2>Training Session</h2>
     <div class="session-fields">
-      <div class="field">
-        <label for="traineeNum">Trainee Staff Number</label>
-        <input type="text" id="traineeNum" placeholder="e.g. 12345" />
-      </div>
       <div class="field">
         <label for="trainerNum">Trainer Staff Number</label>
         <input type="text" id="trainerNum" placeholder="e.g. 67890" />
@@ -558,6 +904,27 @@
     </div>
   </div>
 
+  <!-- Trainee selector — switch between two independently-graded trainees in this session -->
+  <div class="trainee-tabs" id="traineeTabs">
+    <button class="trainee-tab active" data-trainee="1">Trainee 1</button>
+    <button class="trainee-tab" data-trainee="2">Trainee 2</button>
+  </div>
+
+  <!-- Trainee profile & work details (per-trainee cover page) -->
+  <div class="session-card profile-card">
+    <h2 id="profileCardTitle">Trainee 1 Profile</h2>
+    <div class="session-fields" id="profileFieldsProfile"></div>
+    <h2 class="profile-subhead">Work Details</h2>
+    <div class="session-fields" id="profileFieldsWork"></div>
+  </div>
+
+  <!-- View switcher — Evaluation (competency-based) vs Manoeuvre Training (objective-driven) vs ELP Assessment -->
+  <div class="view-tabs" id="viewTabs">
+    <button class="view-tab active" data-view="eval">Evaluation</button>
+    <button class="view-tab" data-view="mt">Manoeuvre Training</button>
+    <button class="view-tab" data-view="elp">ELP Assessment</button>
+  </div>
+
   <!-- Toolbar -->
   <div class="toolbar">
     <button class="btn" id="compactBtn">Compact View</button>
@@ -570,29 +937,49 @@
     <button class="btn primary" id="printBtn">🖨 Print / PDF</button>
   </div>
 
-  <!-- Scale legend -->
+  <!-- Scale legend (shared: TEM outcomes apply in both Evaluation and Manoeuvre Training) -->
   <div class="legend">
-    <span><strong>Grade input:</strong> – (Below) · 0 (Meets) · + (Exceeds) · NA (Not assessed)</span>
+    <span><strong>Working notes (per OB):</strong> – (1–2) · 0 (3–4) · + (5) · NA (Not assessed)</span>
     <span class="sep">|</span>
-    <span><strong>Calculated scale:</strong> ≤1.5 → 1 · 1.5–2.5 → 2 · 2.5–3.5 → 3 · 3.5–4.5 → 4 · ≥4.5 → 5</span>
+    <span><strong>Outcomes (TEM):</strong> <strong>HE</strong> = Highly Effective (5) · <strong>E</strong> = Effective (4) · <strong>ME</strong> = Minimum Effective (3) · <strong>LTE</strong> = Less Than Effective (2) · <strong>DTE</strong> = Detrimental (1)</span>
     <span class="sep">|</span>
-    <span><strong>Outcomes (TEM):</strong> <strong>HE</strong> = Highly Effective (5) · <strong>E</strong> = Effective (4) · <strong>ME</strong> = Minimum Effective (3) · <strong>LTE</strong> = Less Than Effective (2) · <strong>DTE</strong> = Detrimental (1) — LTE/DTE force grade &amp; flag Root Cause</span>
+    <span><strong>Final grade:</strong> app suggests 1–5, trainer sets the final grade per competency &amp; overall. DTE/LTE → 1–2 · ME → 3 · E → 4 · HE → 5. LTE/DTE flag Root Cause.</span>
   </div>
 
-  <!-- Competency cards injected here -->
-  <div id="root"></div>
+  <!-- ═══ EVALUATION VIEW (competency-based) ═══ -->
+  <div id="evalView">
+    <!-- Competency cards injected here -->
+    <div id="root"></div>
 
-  <!-- Overall summary -->
-  <div class="overall-card">
-    <div>
-      <h3>Overall Grade</h3>
-      <div class="overall-grade-big" id="overallGradeBig">—</div>
-      <div class="overall-avg-small" id="overallAvgSmall">Avg: —</div>
+    <!-- Overall summary -->
+    <div class="overall-card">
+      <div class="overall-card-top">
+        <div>
+          <h3>Overall Grade</h3>
+          <div class="overall-grade-big" id="overallGradeBig">—</div>
+          <div class="overall-avg-small" id="overallAvgSmall">Avg of finals: —</div>
+        </div>
+        <div class="overall-divider"></div>
+        <div class="overall-final">
+          <div class="overall-final-label">Final grade <span class="sug">(app suggests <b id="overallSug">—</b>)</span> <span class="overall-override-badge" id="overallOvBadge">✎ Overridden</span></div>
+          <div class="final-pills overall-override-selector" id="overallPills"></div>
+          <div class="final-print" id="overallFinalPrint"></div>
+        </div>
+        <div class="overall-divider"></div>
+        <div class="overall-comp-grid" id="overallCompGrid"></div>
+      </div>
+      <div class="overall-comment-wrap">
+        <div class="overall-comment-label">Overall session comment / recommendation</div>
+        <textarea class="overall-comment" id="overallComment" placeholder="Overall notes for this session…"></textarea>
+      </div>
     </div>
-    <div class="overall-divider"></div>
-    <div class="overall-comp-grid" id="overallCompGrid"></div>
   </div>
 
+  <!-- ═══ MANOEUVRE TRAINING VIEW (objective-driven) ═══ -->
+  <div id="mtView" style="display:none"></div>
+
+  <!-- ═══ ELP ASSESSMENT VIEW (English Language Proficiency, ICAO scale) ═══ -->
+  <div id="elpView" style="display:none"></div>
 
 <div class="watermark">© 2026 Roger Blithe · Trial Version · Not for redistribution or sharing without written approval</div>
 </div><!-- /page -->
@@ -602,6 +989,44 @@
    DATA
 ═══════════════════════════════════════ */
 const COMP = [
+  {
+    key: 'knowledge',
+    title: 'Knowledge',
+    obs: [
+      { id:'0.1', text:'Demonstrates practical and applicable knowledge of limitations and systems and their interaction' },
+      { id:'0.2', text:'Demonstrates required knowledge of published operating instructions' },
+      { id:'0.3', text:'Demonstrates knowledge of the physical environment, ATC environment, weather, airports and operational infrastructure' },
+      { id:'0.4', text:'Demonstrates appropriate knowledge of applicable legislation' },
+      { id:'0.5', text:'Knows where to source required information' },
+      { id:'0.6', text:'Demonstrates a positive interest in acquiring knowledge' },
+      { id:'0.7', text:'Is able to apply knowledge effectively' }
+    ]
+  },
+  {
+    key: 'handling',
+    title: 'Flight Path Management – Manual Control',
+    obs: [
+      { id:'4.1', text:'Controls the aircraft manually with accuracy and smoothness as appropriate to the situation' },
+      { id:'4.2', text:'Monitors and detects deviations from the intended flight path and takes appropriate action' },
+      { id:'4.3', text:'Manually controls the aeroplane using the relationship between attitude, speed and thrust, and navigation signals or visual information' },
+      { id:'4.4', text:'Manages the flight path safely to achieve optimum operational performance' },
+      { id:'4.5', text:'Maintains the intended flight path during manual flight while managing other tasks and distractions' },
+      { id:'4.6', text:'Uses appropriate flight management and guidance systems, as installed and applicable to conditions' },
+      { id:'4.7', text:'Effectively monitors flight guidance systems including engagement and automatic mode transitions' }
+    ]
+  },
+  {
+    key: 'automation',
+    title: 'Flight Path Management – Automation',
+    obs: [
+      { id:'3.1', text:'Uses appropriate flight management, guidance systems and automation, as installed and applicable to conditions' },
+      { id:'3.2', text:'Monitors and detects deviations from the intended flight path and takes appropriate action' },
+      { id:'3.3', text:'Manages the flight path safely to achieve optimum operational performance' },
+      { id:'3.4', text:'Maintains the intended flight path during flight using automation while managing other tasks and distractions' },
+      { id:'3.5', text:'Selects appropriate level and mode of automation in a timely manner considering phase of flight and workload' },
+      { id:'3.6', text:'Effectively monitors automation, including engagement and automatic mode transitions' }
+    ]
+  },
   {
     key: 'procedures',
     title: 'Procedures',
@@ -616,16 +1041,47 @@ const COMP = [
     ]
   },
   {
-    key: 'knowledge',
-    title: 'Knowledge',
+    key: 'workload',
+    title: 'Workload Management',
     obs: [
-      { id:'0.1', text:'Demonstrates practical and applicable knowledge of limitations and systems and their interaction' },
-      { id:'0.2', text:'Demonstrates required knowledge of published operating instructions' },
-      { id:'0.3', text:'Demonstrates knowledge of the physical environment, ATC environment, weather, airports and operational infrastructure' },
-      { id:'0.4', text:'Demonstrates appropriate knowledge of applicable legislation' },
-      { id:'0.5', text:'Knows where to source required information' },
-      { id:'0.6', text:'Demonstrates a positive interest in acquiring knowledge' },
-      { id:'0.7', text:'Is able to apply knowledge effectively' }
+      { id:'8.1', text:'Exercises self-control in all situations' },
+      { id:'8.2', text:'Plans, prioritises and schedules appropriate tasks effectively' },
+      { id:'8.3', text:'Manages time efficiently when carrying out tasks' },
+      { id:'8.4', text:'Offers and gives assistance' },
+      { id:'8.5', text:'Delegates tasks' },
+      { id:'8.6', text:'Seeks and accepts assistance when appropriate' },
+      { id:'8.7', text:'Monitors, reviews and cross-checks actions conscientiously' },
+      { id:'8.8', text:'Verifies that tasks are completed to the expected outcome' },
+      { id:'8.9', text:'Manages and recovers from interruptions, distractions, variations and failures effectively while performing tasks' }
+    ]
+  },
+  {
+    key: 'situational',
+    title: 'Situation Awareness & Information Management',
+    obs: [
+      { id:'7.1', text:'Monitors and assesses the state of the aeroplane and its systems' },
+      { id:'7.2', text:'Monitors and assesses the aeroplane\'s energy state and its anticipated flight path' },
+      { id:'7.3', text:'Monitors and assesses the general environment as it may affect the operation' },
+      { id:'7.4', text:'Validates the accuracy of information and checks for gross errors' },
+      { id:'7.5', text:'Maintains awareness of the people involved in or affected by the operation and their capacity to perform as expected' },
+      { id:'7.6', text:'Develops effective contingency plans based upon potential risks associated with threats and errors' },
+      { id:'7.7', text:'Responds to indications of reduced situation awareness' },
+      { id:'7.8', text:'Anticipates change, shares awareness and stays ahead of the situation' }
+    ]
+  },
+  {
+    key: 'decisionmaking',
+    title: 'Problem Solving & Decision Making',
+    obs: [
+      { id:'6.1', text:'Identifies, assesses and manages threats and errors in a timely manner' },
+      { id:'6.2', text:'Seeks accurate and adequate information from appropriate sources' },
+      { id:'6.3', text:'Identifies and verifies what and why things have gone wrong, if appropriate' },
+      { id:'6.4', text:'Perseveres in working through problems while prioritising safety' },
+      { id:'6.5', text:'Identifies and considers appropriate options' },
+      { id:'6.6', text:'Applies appropriate and timely decision-making techniques' },
+      { id:'6.7', text:'Monitors, reviews and adapts decisions as required' },
+      { id:'6.8', text:'Adapts when faced with situations where no guidance or procedure exists' },
+      { id:'6.9', text:'Demonstrates resilience when encountering an unexpected event' }
     ]
   },
   {
@@ -645,31 +1101,6 @@ const COMP = [
     ]
   },
   {
-    key: 'automation',
-    title: 'Flight Path Management – Automation',
-    obs: [
-      { id:'3.1', text:'Uses appropriate flight management, guidance systems and automation, as installed and applicable to conditions' },
-      { id:'3.2', text:'Monitors and detects deviations from the intended flight path and takes appropriate action' },
-      { id:'3.3', text:'Manages the flight path safely to achieve optimum operational performance' },
-      { id:'3.4', text:'Maintains the intended flight path during flight using automation while managing other tasks and distractions' },
-      { id:'3.5', text:'Selects appropriate level and mode of automation in a timely manner considering phase of flight and workload' },
-      { id:'3.6', text:'Effectively monitors automation, including engagement and automatic mode transitions' }
-    ]
-  },
-  {
-    key: 'handling',
-    title: 'Flight Path Management – Manual Control',
-    obs: [
-      { id:'4.1', text:'Controls the aircraft manually with accuracy and smoothness as appropriate to the situation' },
-      { id:'4.2', text:'Monitors and detects deviations from the intended flight path and takes appropriate action' },
-      { id:'4.3', text:'Manually controls the aeroplane using the relationship between attitude, speed and thrust, and navigation signals or visual information' },
-      { id:'4.4', text:'Manages the flight path safely to achieve optimum operational performance' },
-      { id:'4.5', text:'Maintains the intended flight path during manual flight while managing other tasks and distractions' },
-      { id:'4.6', text:'Uses appropriate flight management and guidance systems, as installed and applicable to conditions' },
-      { id:'4.7', text:'Effectively monitors flight guidance systems including engagement and automatic mode transitions' }
-    ]
-  },
-  {
     key: 'leadership',
     title: 'Leadership & Teamwork',
     obs: [
@@ -684,61 +1115,124 @@ const COMP = [
       { id:'5.9',  text:'Carries out instructions when directed' },
       { id:'5.10', text:'Applies effective intervention strategies to resolve identified deviations' }
     ]
-  },
-  {
-    key: 'decisionmaking',
-    title: 'Problem Solving & Decision Making',
-    obs: [
-      { id:'6.1', text:'Identifies, assesses and manages threats and errors in a timely manner' },
-      { id:'6.2', text:'Seeks accurate and adequate information from appropriate sources' },
-      { id:'6.3', text:'Identifies and verifies what and why things have gone wrong, if appropriate' },
-      { id:'6.4', text:'Perseveres in working through problems while prioritising safety' },
-      { id:'6.5', text:'Identifies and considers appropriate options' },
-      { id:'6.6', text:'Applies appropriate and timely decision-making techniques' },
-      { id:'6.7', text:'Monitors, reviews and adapts decisions as required' },
-      { id:'6.8', text:'Adapts when faced with situations where no guidance or procedure exists' },
-      { id:'6.9', text:'Demonstrates resilience when encountering an unexpected event' }
-    ]
-  },
-  {
-    key: 'situational',
-    title: 'Situation Awareness & Information Management',
-    obs: [
-      { id:'7.1', text:'Monitors and assesses the state of the aeroplane and its systems' },
-      { id:'7.2', text:'Monitors and assesses the aeroplane\'s energy state and its anticipated flight path' },
-      { id:'7.3', text:'Monitors and assesses the general environment as it may affect the operation' },
-      { id:'7.4', text:'Validates the accuracy of information and checks for gross errors' },
-      { id:'7.5', text:'Maintains awareness of the people involved in or affected by the operation and their capacity to perform as expected' },
-      { id:'7.6', text:'Develops effective contingency plans based upon potential risks associated with threats and errors' },
-      { id:'7.7', text:'Responds to indications of reduced situation awareness' },
-      { id:'7.8', text:'Anticipates change, shares awareness and stays ahead of the situation' }
-    ]
-  },
-  {
-    key: 'workload',
-    title: 'Workload Management',
-    obs: [
-      { id:'8.1', text:'Exercises self-control in all situations' },
-      { id:'8.2', text:'Plans, prioritises and schedules appropriate tasks effectively' },
-      { id:'8.3', text:'Manages time efficiently when carrying out tasks' },
-      { id:'8.4', text:'Offers and gives assistance' },
-      { id:'8.5', text:'Delegates tasks' },
-      { id:'8.6', text:'Seeks and accepts assistance when appropriate' },
-      { id:'8.7', text:'Monitors, reviews and cross-checks actions conscientiously' },
-      { id:'8.8', text:'Verifies that tasks are completed to the expected outcome' },
-      { id:'8.9', text:'Manages and recovers from interruptions, distractions, variations and failures effectively while performing tasks' }
-    ]
   }
 ];
 
 /* ═══════════════════════════════════════
    HELPERS
 ═══════════════════════════════════════ */
+/* Trainee profile / work-details fields — data-driven so HTML, sync, and
+   listeners all stay in lockstep with a single source of truth. */
+const PROFILE_FIELDS = [
+  { id: 'profName',            key: 'name',            label: 'Full Name',            type: 'text', group: 'profile' },
+  { id: 'profCompanyId',       key: 'companyId',        label: 'Company ID No.',       type: 'text', group: 'profile' },
+  { id: 'profRank',            key: 'rank',             label: 'Rank',                 type: 'text', group: 'profile' },
+  { id: 'profMobile',          key: 'mobile',           label: 'Mobile Number',        type: 'text', group: 'profile' },
+  { id: 'profTelephone',       key: 'telephone',        label: 'Telephone Number',     type: 'text', group: 'profile' },
+  { id: 'profLicenceType',     key: 'licenceType',      label: 'Type of Licence',      type: 'text', group: 'work' },
+  { id: 'profLicenceNumber',   key: 'licenceNumber',    label: 'Licence Number',       type: 'text', group: 'work' },
+  { id: 'profLicenceExpiry',   key: 'licenceExpiry',    label: 'Licence Expiry Date',  type: 'date', group: 'work' },
+  { id: 'profMedicalClass',    key: 'medicalClass',     label: 'Class of Medical',     type: 'text', group: 'work' },
+  { id: 'profMedicalExpiry',   key: 'medicalExpiry',    label: 'Medical Expiry Date',  type: 'date', group: 'work' },
+  { id: 'profAircraftVariant', key: 'aircraftVariant',  label: 'Aircraft Variant',     type: 'text', group: 'work' },
+  { id: 'profSimulatorId',     key: 'simulatorId',      label: 'Simulator ID',         type: 'text', group: 'work' },
+  { id: 'profModule',          key: 'module',           label: 'Module',               type: 'text', group: 'work' },
+  { id: 'profOpcDatumExpiry',  key: 'opcDatumExpiry',   label: 'OPC Datum Expiry Date',type: 'date', group: 'work' }
+];
+
+// Fixed EFATO follow-up questions — only completed if baseline EFATO was NOT
+// achieved on first attempt (per the "select NO for every question" note).
+const EFATO_ITEMS = [
+  { key: 'trackingBeyond',   label: 'Tracking beyond tolerances' },
+  { key: 'speedBeyond',      label: 'Speed beyond tolerances' },
+  { key: 'bankBeyond',       label: 'Bank beyond tolerances' },
+  { key: 'pitchIncorrect',   label: 'Pitch rate/control incorrect' },
+  { key: 'eosidIncorrect',   label: 'EO SID incorrectly flown' },
+  { key: 'proceduralIncorrect', label: 'Procedural application incorrect' }
+];
+
+// English Language Proficiency (ELP) — ICAO-style six criteria, each rated 1–6.
+const ELP_ITEMS = [
+  { key: 'pronunciation',    label: 'P - Pronunciation' },
+  { key: 'grammarStructure', label: 'G / S - Grammar / Structure' },
+  { key: 'interaction',      label: 'I - Interaction' },
+  { key: 'fluency',          label: 'F - Fluency' },
+  { key: 'comprehension',    label: 'C - Comprehension' },
+  { key: 'vocabulary',       label: 'V - Vocabulary' }
+];
+
+// DRAFT / proof-of-concept justification text per criterion + score (1–6).
+// This is starting text only — not verified against any official ICAO or
+// regulator wording. Trainers can and should edit it; it never overwrites
+// a comment they've already typed themselves.
+const ELP_COMMENT_BANK = {
+  pronunciation: {
+    1: 'Pronunciation frequently unintelligible; heavily influenced by first language, causing repeated misunderstanding.',
+    2: 'Pronunciation strongly influenced by first language; frequently interferes with ease of understanding.',
+    3: 'Pronunciation influenced by first language; sometimes interferes with ease of understanding.',
+    4: 'Pronunciation influenced by first language but rarely interferes with ease of understanding.',
+    5: 'Pronunciation, stress, rhythm and intonation are lightly influenced by first language but rarely interfere with ease of understanding.',
+    6: 'Pronunciation, stress, rhythm and intonation are consistent with a dialect intelligible to the aeronautical community.'
+  },
+  grammarStructure: {
+    1: 'Basic grammatical structures and sentence patterns are not used reliably.',
+    2: 'Basic grammatical structures and sentence patterns associated with predictable situations are not always well controlled.',
+    3: 'Basic grammatical structures and sentence patterns used creatively but with frequent errors, especially in unusual or unexpected circumstances.',
+    4: 'Basic grammatical structures and sentence patterns used creatively and are usually well controlled; errors occur, particularly in unusual or unexpected circumstances, but rarely interfere with meaning.',
+    5: 'Basic grammatical structures and sentence patterns are consistently well controlled, even while attending to other tasks.',
+    6: 'Both basic and complex grammatical structures and sentence patterns are consistently well controlled.'
+  },
+  interaction: {
+    1: 'Response time is very slow; struggles to maintain even simple exchanges.',
+    2: 'Response time is slow and often inappropriate; misunderstandings frequently require repetition or clarification.',
+    3: 'Responses are sometimes immediate, appropriate and informative; can initiate and maintain exchanges reasonably well, with occasional misunderstandings.',
+    4: 'Responses are usually immediate, appropriate and informative; initiates and maintains exchanges well, even with some unexpected turns.',
+    5: 'Responses are immediate, appropriate and informative; manages the speaker/listener relationship effectively.',
+    6: 'Interacts with ease in nearly all situations; sensitive to verbal and non-verbal cues and responds appropriately.'
+  },
+  fluency: {
+    1: 'Speech is very slow, halting and fragmented, making sustained communication very difficult.',
+    2: 'Produces words and phrases in isolated, rehearsed utterances with noticeable pauses to search for expressions.',
+    3: 'Produces stretches of language but with noticeable pausing or hesitation, particularly under pressure.',
+    4: 'Produces stretches of language at an appropriate tempo; some loss of fluency on transition from rehearsed to spontaneous exchange.',
+    5: 'Able to speak at length with relative ease on familiar topics but may not vary speech flow as a stylistic device.',
+    6: 'Speaks fluently in almost all contexts; varies speech flow for stylistic effect, e.g. to emphasise a point.'
+  },
+  comprehension: {
+    1: 'Comprehension is limited to isolated, familiar phrases used in known contexts.',
+    2: 'Comprehension often limited to slowly and carefully articulated speech; may need repetition or clarification.',
+    3: 'Comprehension mostly accurate on common, concrete topics when accent or variety is sufficiently intelligible; may need clarification with unusual complications.',
+    4: 'Comprehension is mostly accurate on common, concrete and work-related topics; some difficulty when confronted with an unexpected turn of events.',
+    5: 'Comprehension is accurate on common, concrete and work-related topics, and mostly accurate when confronted with a linguistic or situational complication.',
+    6: 'Comprehension is consistently accurate in nearly all contexts, including linguistic and situational complications.'
+  },
+  vocabulary: {
+    1: 'Vocabulary range is extremely limited, restricted to memorised phrases.',
+    2: 'Vocabulary range and accuracy are often insufficient to communicate on common, concrete or work-related topics.',
+    3: 'Vocabulary range and accuracy usually sufficient to communicate effectively on common, concrete or work-related topics; often paraphrases when lacking vocabulary.',
+    4: 'Vocabulary range and accuracy sufficient to communicate effectively on common, concrete and work-related topics; paraphrases consistently and successfully.',
+    5: 'Vocabulary range and accuracy sufficient to communicate effectively on a wide variety of familiar and unfamiliar topics; paraphrases consistently and successfully.',
+    6: 'Vocabulary range and accuracy are sufficient to communicate effectively on a great variety of familiar and unfamiliar topics.'
+  }
+};
+
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
-const band = v => v <= 1.5 ? 1 : v < 2.5 ? 2 : v < 3.5 ? 3 : v < 4.5 ? 4 : 5;
-const scoreForGrade = g => g === 'minus' ? 1 : g === 'zero' ? 3 : g === 'plus' ? 5 : null;
+// Round off floating-point noise (e.g. 3.4999999999999996 from summed fractions)
+// before banding, so identical inputs always band the same way regardless of
+// how many OBs are averaged together.
+const band = v => {
+  const r = Math.round(v * 1e6) / 1e6;
+  return r <= 1.5 ? 1 : r < 2.5 ? 2 : r < 3.5 ? 3 : r < 4.5 ? 4 : 5;
+};
+// No-TEM fallback: – covers grades 1–2, 0 covers 3–4, + is 5. With no outcome
+// to disambiguate, use the band's midpoint (least-presumptuous estimate) —
+// setting a TEM outcome always takes over with the exact number instead.
+const scoreForGrade = g => g === 'minus' ? 1.5 : g === 'zero' ? 3.5 : g === 'plus' ? 5 : null;
+// v2 suggestion signal: prefer the TEM outcome (already 1–5, so E reads as 4),
+// otherwise fall back to the –/0/+ working note (– = 1, 0 = 3, + = 5).
+const scoreForOB = o => o.outcome != null ? o.outcome : scoreForGrade(o.grade);
 const fmt2 = v => v == null ? '—' : v.toFixed(2);
 
 const OUTCOME_LABELS = { 5:'HE', 4:'E', 3:'ME', 2:'LTE', 1:'DTE' };
@@ -752,7 +1246,59 @@ function descWeights(n) {
 /* ═══════════════════════════════════════
    STATE
 ═══════════════════════════════════════ */
-const state = { comps: {} };
+function makeMTObjective() {
+  return { id: `mtob-${Date.now()}-${Math.random().toString(36).slice(2,7)}`, text: '', status: null, outcome: null };
+}
+
+function makeTraineeState() {
+  const compRows = {};
+  COMP.forEach(c => { compRows[c.key] = { rootCause: false, comment: '' }; });
+  const elpScores = {};
+  const elpComments = {};
+  const elpAutoComment = {};
+  ELP_ITEMS.forEach(i => { elpScores[i.key] = null; elpComments[i.key] = ''; elpAutoComment[i.key] = true; });
+  return {
+    profile: {
+      name: '', companyId: '', rank: '', mobile: '', telephone: '',
+      licenceType: '', licenceNumber: '', licenceExpiry: '',
+      medicalClass: '', medicalExpiry: '',
+      aircraftVariant: '', simulatorId: '', module: '', opcDatumExpiry: ''
+    },
+    comps: {},
+    overall: { suggested: null, override: null, avg: null, grade: null, comment: '' },
+    mt: {
+      objectives: [ makeMTObjective() ], // start with one blank row
+      compRows,
+      overallComment: '',
+      efato: { trackingBeyond: null, speedBeyond: null, bankBeyond: null, pitchIncorrect: null, eosidIncorrect: null, proceduralIncorrect: null }
+    },
+    elp: {
+      scores: elpScores,
+      comments: elpComments,
+      // true = comment box still holds the standard auto-text (or is empty)
+      // and is safe to auto-update when the score changes; false = the
+      // trainer has typed their own words, so it's protected from now on.
+      autoComment: elpAutoComment,
+      suggested: null,   // Pass/Fail suggestion = lowest score, min pass level 4
+      override: null,    // trainer's manual Pass/Fail pick
+      overallComments: ''
+    }
+  };
+}
+
+const state = {
+  trainees: { 1: makeTraineeState(), 2: makeTraineeState() },
+  activeTrainee: 1,
+  activeView: { 1: 'eval', 2: 'eval' }, // 'eval', 'mt', or 'elp', per trainee tab
+  expandedComp: { 1: null, 2: null }, // which competency's OBs are open, per trainee tab
+  // ELP assessor credentials — shared across both trainees, since it's the
+  // same trainer/examiner conducting the ELP check for the whole session.
+  elpTrainer: { name: '', staffNo: '', rank: '', certNo: '' }
+};
+
+// Every read/write of grading data goes through current() so the exact same
+// render/update functions work for whichever trainee tab is active.
+function current() { return state.trainees[state.activeTrainee]; }
 
 function makeCompState(n) {
   return {
@@ -761,14 +1307,81 @@ function makeCompState(n) {
     rootCause: false,
     forcedBand: null,
     avg: null,
-    grade: null
+    suggested: null,   // app-calculated 1–5
+    override: null,    // trainer's manual pick (null = accept suggestion)
+    grade: null        // final = override ?? suggested
   };
 }
 
 function initState() {
-  COMP.forEach(c => { state.comps[c.key] = makeCompState(c.obs.length); });
+  [1, 2].forEach(n => {
+    const t = state.trainees[n];
+    const fresh = makeTraineeState();
+    t.profile = fresh.profile;
+    t.comps = {};
+    COMP.forEach(c => { t.comps[c.key] = makeCompState(c.obs.length); });
+    t.overall.override = null;
+    t.overall.comment  = '';
+    t.mt = fresh.mt;
+    t.elp = fresh.elp;
+  });
+  state.activeTrainee = 1;
+  state.activeView = { 1: 'eval', 2: 'eval' };
+  state.expandedComp = { 1: null, 2: null };
+  state.elpTrainer = { name: '', staffNo: '', rank: '', certNo: '' };
+  const oc = $('#overallComment');
+  if (oc) oc.value = '';
 }
 initState();
+
+/* Build the profile & work-details input fields once, from PROFILE_FIELDS */
+function buildProfileFields() {
+  const profileWrap = $('#profileFieldsProfile');
+  const workWrap     = $('#profileFieldsWork');
+  PROFILE_FIELDS.forEach(f => {
+    const wrap = el('div', { className: 'field' });
+    const label = el('label', { textContent: f.label });
+    label.setAttribute('for', f.id);
+    const input = el('input');
+    input.type = f.type;
+    input.id = f.id;
+    if (f.type === 'text') input.placeholder = f.label;
+    input.addEventListener('input', e => { current().profile[f.key] = e.target.value; });
+    wrap.append(label, input);
+    (f.group === 'work' ? workWrap : profileWrap).append(wrap);
+  });
+}
+
+/* Sync the visible profile fields + comment box to whichever trainee is active */
+function syncTraineeUI() {
+  PROFILE_FIELDS.forEach(f => {
+    const inp = document.getElementById(f.id);
+    if (inp) inp.value = current().profile[f.key] || '';
+  });
+  const titleEl = $('#profileCardTitle');
+  if (titleEl) titleEl.textContent = `Trainee ${state.activeTrainee} Profile`;
+  const ocEl = $('#overallComment');
+  if (ocEl) ocEl.value = current().overall.comment || '';
+  document.querySelectorAll('.trainee-tab').forEach(btn => {
+    const n = Number(btn.dataset.trainee);
+    btn.classList.toggle('active', n === state.activeTrainee);
+  });
+}
+buildProfileFields();
+
+/* Trainee tab switching */
+document.querySelectorAll('.trainee-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const n = Number(btn.dataset.trainee);
+    if (n === state.activeTrainee) return;
+    state.activeTrainee = n;
+    syncTraineeUI();
+    renderActiveView();
+  });
+});
+
+/* Overall session comment — live-bound, no need to wait for Save */
+$('#overallComment').addEventListener('input', e => { current().overall.comment = e.target.value; });
 
 /* ═══════════════════════════════════════
    RENDER
@@ -778,7 +1391,7 @@ function render() {
   root.innerHTML = '';
 
   COMP.forEach(c => {
-    const cs = state.comps[c.key];
+    const cs = current().comps[c.key];
 
     /* ── Card ── */
     const card = el('div', { className: 'comp-card' });
@@ -786,29 +1399,65 @@ function render() {
 
     /* ── Competency header ── */
     const hdr = el('div', { className: 'comp-header' });
+    const isExpanded = state.expandedComp[state.activeTrainee] === c.key;
+    const expandBtn = el('button', { className: 'comp-expand-btn' + (isExpanded ? ' expanded' : ''), textContent: '▾' });
+    expandBtn.setAttribute('aria-label', 'Toggle observable behaviours');
+    expandBtn.addEventListener('click', () => {
+      state.expandedComp[state.activeTrainee] = isExpanded ? null : c.key;
+      render();
+    });
+    hdr.append(expandBtn);
     hdr.append(el('h2', { textContent: c.title }));
 
-    const gradeBadge = el('span', { className: 'comp-grade-badge' });
-    const gradeVal   = el('span', { className: 'comp-grade-val', id: `gv-${c.key}`, textContent: '—' });
-    const avgVal     = el('span', { className: 'comp-avg-val',   id: `av-${c.key}`, textContent: 'avg —' });
-    gradeBadge.append('Grade ', gradeVal, ' ', avgVal);
+    const hdrGrade = el('div', { className: 'hdr-grade' });
+
+    /* Indicator — the app's suggested grade, a guide for the instructor */
+    const indicator = el('div', { className: 'grade-indicator' });
+    indicator.innerHTML =
+      `<span class="gi-label">Suggested</span>` +
+      `<span class="gi-num" id="sug-${c.key}">—</span>` +
+      `<span class="gi-sub">avg <span id="av-${c.key}">—</span></span>`;
+
+    /* Overall grade select box — what the trainer actually sets */
+    const box = el('div', { className: 'grade-select-box' });
+    const boxLabel = el('div', { className: 'gsb-label' });
+    boxLabel.innerHTML = `Overall grade <span class="gsb-ov" id="ovb-${c.key}">Overridden</span>`;
+    const fgPills = el('div', { className: 'final-pills', id: `fp-${c.key}` });
+    [1,2,3,4,5].forEach(n => {
+      const pill = el('div', { className: 'final-pill on-dark', textContent: String(n) });
+      pill.dataset.val = n;
+      pill.setAttribute('role', 'button'); pill.setAttribute('tabindex', '0');
+      const pick = () => setCompOverride(c.key, n);
+      pill.addEventListener('click', pick);
+      pill.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      fgPills.append(pill);
+    });
+    const resetBtn = el('button', { className: 'reset-suggest', id: `reset-${c.key}`, textContent: 'use suggestion' });
+    resetBtn.style.color = '#fff';
+    resetBtn.addEventListener('click', () => { current().comps[c.key].override = null; updateComp(c.key); });
+    fgPills.append(resetBtn);
+    const fgPrint = el('div', { className: 'final-print', id: `fpr-${c.key}` });
+    box.append(boxLabel, fgPills, fgPrint);
 
     const rcBadge = el('span', { className: 'rc-badge', id: `rc-${c.key}`, textContent: '⚠ Root Cause' });
     rcBadge.style.display = 'none';
 
     const clearBtn = el('button', { className: 'btn-clear-comp', textContent: 'Clear' });
-    clearBtn.addEventListener('click', () => { state.comps[c.key] = makeCompState(c.obs.length); render(); });
+    clearBtn.addEventListener('click', () => { current().comps[c.key] = makeCompState(c.obs.length); render(); });
 
-    hdr.append(gradeBadge, rcBadge, clearBtn);
+    hdrGrade.append(indicator, box);
+    hdr.append(hdrGrade, rcBadge, clearBtn);
     card.append(hdr);
+
+    const body = el('div', { className: 'comp-body' + (isExpanded ? ' expanded' : '') });
 
     /* ── OB table ── */
     const table = el('table', { className: 'ob-table' });
     const thead = el('thead');
     const hrow  = el('tr');
-    ['Observable Behaviour', 'Grade', 'Outcome (TEM)', 'Comment'].forEach((t, i) => {
+    ['Observable Behaviour', 'Grade', 'Outcome (TEM)'].forEach((t, i) => {
       const th = el('th', { textContent: t });
-      th.className = ['col-ob','col-grade','col-outcome','col-comment'][i];
+      th.className = ['col-ob','col-grade','col-outcome'][i];
       hrow.append(th);
     });
     thead.append(hrow);
@@ -820,7 +1469,7 @@ function render() {
       const os = cs.obs[oi];
       const rowId = `${c.key}-${oi}`;
       const row = el('tr');
-      if (os.grade === 'minus' && os.outcome != null && os.outcome <= 2) row.classList.add('rc-row');
+      if (os.outcome != null && os.outcome <= 2) row.classList.add('rc-row');
 
       /* col 1: OB text */
       const tdOb = el('td', { className: 'col-ob' });
@@ -869,12 +1518,13 @@ function render() {
             os.outcome = null;
           } else {
             os.outcome = num;
+            // keep the –/0/+ working note aligned to the outcome band (– = 1–2, 0 = 3–4, + = 5)
             if (num <= 2) {
               os.grade = 'minus';
-            } else if (num === 3) {
+            } else if (num <= 4) { // ME(3) and E(4) both sit in the "0" band
               if (!os.grade || os.grade === 'minus') os.grade = 'zero';
-            } else {
-              if (!os.grade || os.grade === 'minus') os.grade = 'plus';
+            } else {               // HE(5)
+              if (!os.grade || os.grade === 'minus' || os.grade === 'zero') os.grade = 'plus';
             }
           }
           updateComp(c.key);
@@ -888,18 +1538,12 @@ function render() {
       const outcomePrint = el('div', { className: 'outcome-print', textContent: os.outcome ? `${os.outcome} ${OUTCOME_LABELS[os.outcome]}` : '—' });
       tdOutcome.append(outcomeRadios, outcomePrint);
 
-      /* col 4: per-OB comment */
-      const tdComment = el('td', { className: 'col-comment' });
-      const cmtInp = el('textarea', { className: 'ob-comment', placeholder: 'Note…', value: os.comment || '' });
-      cmtInp.addEventListener('input', e => { os.comment = e.target.value; });
-      tdComment.append(cmtInp);
-
-      row.append(tdOb, tdGrade, tdOutcome, tdComment);
+      row.append(tdOb, tdGrade, tdOutcome);
       tbody.append(row);
     });
 
     table.append(tbody);
-    card.append(table);
+    body.append(table);
 
     /* ── Competency footer (overall comment + RC toggle) ── */
     const footer = el('div', { className: 'comp-footer' });
@@ -911,6 +1555,7 @@ function render() {
     cmtWrap.append(cmtLabel, cmtArea);
 
     const meta = el('div', { className: 'comp-meta' });
+
     const rcRow = el('div', { className: 'rc-toggle' });
     const rcYesLbl = el('label'); const rcYes = el('input'); rcYes.type='radio'; rcYes.name=`rc-${c.key}`; rcYes.value='yes';
     if (cs.rootCause) rcYes.checked = true;
@@ -925,7 +1570,8 @@ function render() {
     rcRow.append('Root Cause: ', rcYesLbl, ' ', rcNoLbl);
     meta.append(rcRow);
     footer.append(cmtWrap, meta);
-    card.append(footer);
+    body.append(footer);
+    card.append(body);
 
     root.append(card);
   });
@@ -934,14 +1580,338 @@ function render() {
 }
 
 /* ═══════════════════════════════════════
+   MANOEUVRE TRAINING (objective-driven, separate from EVAL)
+═══════════════════════════════════════ */
+function renderMT() {
+  const mt = current().mt;
+  const wrap = $('#mtView');
+  wrap.innerHTML = '';
+
+  /* ── Note to Trainer ── */
+  const noteSection = el('div', { className: 'mt-section' });
+  noteSection.append(el('h3', { textContent: 'Note to Trainer' }));
+  noteSection.append(el('div', {
+    className: 'mt-note',
+    textContent: 'Assessed against specific objectives as detailed in the training guidance material. Instructors shall determine whether or not these objectives have been met and assess accordingly.'
+  }));
+  wrap.append(noteSection);
+
+  /* ── Manoeuvre Training Objectives (dynamic list, each with TEM outcome) ── */
+  const objSection = el('div', { className: 'mt-section' });
+  objSection.append(el('h3', { textContent: 'Manoeuvre Training Objective' }));
+
+  const objTable = el('table', { className: 'mt-obj-table' });
+  const objThead = el('thead');
+  const objHrow = el('tr');
+  ['Objective', 'Progress', 'TEM Outcome', ''].forEach(t => objHrow.append(el('th', { textContent: t })));
+  objThead.append(objHrow);
+  objTable.append(objThead);
+
+  const objTbody = el('tbody');
+  mt.objectives.forEach(obj => {
+    const row = el('tr', { className: 'mt-obj-row' });
+
+    /* Objective text */
+    const tdText = el('td');
+    const textArea = el('textarea', { className: 'mt-obj-text', placeholder: 'Describe the manoeuvre / objective…', value: obj.text || '' });
+    textArea.rows = 2;
+    textArea.addEventListener('input', e => { obj.text = e.target.value; });
+    tdText.append(textArea);
+
+    /* Progress status */
+    const tdStatus = el('td');
+    const statusWrap = el('div', { className: 'mt-status-radios' });
+    [['achieved','Achieved'],['additional','Achieved with Additional Practice'],['not','Not Achieved']].forEach(([val,lbl]) => {
+      const lbl2 = el('label', { className: 'mt-status-label' });
+      const inp = el('input'); inp.type = 'radio'; inp.name = `mtstatus-${obj.id}`; inp.value = val;
+      if (obj.status === val) inp.checked = true;
+      inp.addEventListener('change', () => { obj.status = val; });
+      lbl2.append(inp, document.createTextNode(lbl));
+      statusWrap.append(lbl2);
+    });
+    tdStatus.append(statusWrap);
+
+    /* TEM outcome — same 1–5 chip scale used in Evaluation */
+    const tdOutcome = el('td');
+    const outcomeRadios = el('div', { className: 'outcome-radios' });
+    [5,4,3,2,1].forEach(num => {
+      const chip = el('div', { className: 'outcome-chip' + (num<=2?' low-chip':'') + (obj.outcome===num?' oc-selected':'') });
+      chip.innerHTML = `<span class="oc-num">${num}</span><span class="oc-lbl">${OUTCOME_LABELS[num]}</span>`;
+      chip.setAttribute('role','button'); chip.setAttribute('tabindex','0');
+      const pick = () => { obj.outcome = (obj.outcome === num ? null : num); renderMT(); };
+      chip.addEventListener('click', pick);
+      chip.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); pick(); } });
+      outcomeRadios.append(chip);
+    });
+    tdOutcome.append(outcomeRadios);
+
+    /* Remove row */
+    const tdRemove = el('td');
+    const removeBtn = el('button', { className: 'mt-remove-btn', textContent: '✕', title: 'Remove this objective' });
+    removeBtn.addEventListener('click', () => {
+      mt.objectives = mt.objectives.filter(o => o.id !== obj.id);
+      renderMT();
+    });
+    tdRemove.append(removeBtn);
+
+    row.append(tdText, tdStatus, tdOutcome, tdRemove);
+    objTbody.append(row);
+  });
+  objTable.append(objTbody);
+  objSection.append(objTable);
+
+  const addBtn = el('button', { className: 'mt-add-btn', textContent: '+ Add Manoeuvre Objective' });
+  addBtn.addEventListener('click', () => { mt.objectives.push(makeMTObjective()); renderMT(); });
+  objSection.append(addBtn);
+  wrap.append(objSection);
+
+  /* ── Competency / Root Cause / Comments ── */
+  const compSection = el('div', { className: 'mt-section' });
+  compSection.append(el('h3', { textContent: 'Competency' }));
+  const compTable = el('table', { className: 'mt-comp-table' });
+  const compThead = el('thead');
+  const compHrow = el('tr');
+  ['Competency', 'Root Cause', 'Comments'].forEach(t => compHrow.append(el('th', { textContent: t })));
+  compThead.append(compHrow);
+  compTable.append(compThead);
+  const compTbody = el('tbody');
+  COMP.forEach(c => {
+    const rowState = mt.compRows[c.key];
+    const row = el('tr');
+    const tdTitle = el('td', { textContent: c.title });
+    const tdRc = el('td');
+    const rcCheck = el('input'); rcCheck.type = 'checkbox'; rcCheck.checked = !!rowState.rootCause;
+    rcCheck.addEventListener('change', e => { rowState.rootCause = e.target.checked; });
+    tdRc.append(rcCheck);
+    const tdComment = el('td');
+    const cmtInp = el('input'); cmtInp.type = 'text'; cmtInp.value = rowState.comment || ''; cmtInp.placeholder = 'Comment…';
+    cmtInp.addEventListener('input', e => { rowState.comment = e.target.value; });
+    tdComment.append(cmtInp);
+    row.append(tdTitle, tdRc, tdComment);
+    compTbody.append(row);
+  });
+  compTable.append(compTbody);
+  compSection.append(compTable);
+  wrap.append(compSection);
+
+  /* ── Overall Comments from Trainer ── */
+  const overallSection = el('div', { className: 'mt-section' });
+  overallSection.append(el('h3', { textContent: 'Overall Comments from Trainer' }));
+  const overallCmt = el('textarea', { className: 'mt-comment', placeholder: 'Overall comments…', value: mt.overallComment || '' });
+  overallCmt.addEventListener('input', e => { mt.overallComment = e.target.value; });
+  overallSection.append(overallCmt);
+  wrap.append(overallSection);
+
+  /* ── EFATO follow-up ── */
+  const efatoSection = el('div', { className: 'mt-section' });
+  efatoSection.append(el('h3', { textContent: 'EFATO Follow-Up' }));
+  efatoSection.append(el('div', {
+    className: 'mt-note',
+    textContent: 'Please provide further information on EFATO. Select from the list below ONLY if baseline EFATO has NOT been achieved on first attempt. In case it has been achieved on first attempt, please select "No" for every question.'
+  }));
+  EFATO_ITEMS.forEach(item => {
+    const row = el('div', { className: 'mt-efato-row' });
+    row.append(el('div', { className: 'mt-efato-label', textContent: item.label }));
+    const choice = el('div', { className: 'mt-efato-choice' });
+    [['yes','Yes'],['no','No']].forEach(([val,lbl]) => {
+      const lbl2 = el('label');
+      const inp = el('input'); inp.type = 'radio'; inp.name = `efato-${item.key}`; inp.value = val;
+      if (mt.efato[item.key] === val) inp.checked = true;
+      inp.addEventListener('change', () => { mt.efato[item.key] = val; });
+      lbl2.append(inp, document.createTextNode(lbl));
+      choice.append(lbl2);
+    });
+    row.append(choice);
+    efatoSection.append(row);
+  });
+  wrap.append(efatoSection);
+
+  /* ── Carry Forward Items instructions ── */
+  const cfSection = el('div', { className: 'mt-section' });
+  cfSection.append(el('h3', { textContent: 'Carry Forward Items — Instructions to Trainer' }));
+  cfSection.append(el('div', {
+    className: 'mt-note',
+    textContent: 'The BF/CF section needs to be completed ONLY if the Manoeuvre Training phase is not fully completed, i.e. carry-forward items remaining.'
+  }));
+  wrap.append(cfSection);
+}
+
+/* ═══════════════════════════════════════
+   ELP ASSESSMENT (English Language Proficiency, ICAO 1–6 scale)
+═══════════════════════════════════════ */
+function elpBand(v) { return v <= 1.5 ? 1 : v < 2.5 ? 2 : v < 3.5 ? 3 : v < 4.5 ? 4 : v < 5.5 ? 5 : 6; }
+
+function updateELPSuggestion() {
+  const elp = current().elp;
+  const scores = ELP_ITEMS.map(i => elp.scores[i.key]).filter(v => v != null);
+  // Overall score is the LOWEST of the six criteria; minimum pass level is 4.
+  const allScored = scores.length === ELP_ITEMS.length;
+  elp.lowestScore = allScored ? Math.min(...scores) : null;
+  elp.suggested = allScored ? (elp.lowestScore >= 4 ? 'pass' : 'fail') : null;
+  if (elp.override != null && elp.override === elp.suggested) elp.override = null;
+}
+
+function renderELP() {
+  const elp = current().elp;
+  updateELPSuggestion();
+  const wrap = $('#elpView');
+  wrap.innerHTML = '';
+
+  /* ── Assessor (trainer) credentials — shared across both trainees ── */
+  const trainerSection = el('div', { className: 'mt-section' });
+  trainerSection.append(el('h3', { textContent: 'Trainer' }));
+  const grid = el('div', { className: 'elp-trainer-grid' });
+  [
+    { id: 'elpTrainerName',    key: 'name',    label: 'Name' },
+    { id: 'elpTrainerStaffNo', key: 'staffNo', label: 'Staff No' },
+    { id: 'elpTrainerRank',    key: 'rank',    label: 'Rank' },
+    { id: 'elpTrainerCertNo',  key: 'certNo',  label: 'Authority Cert No.' }
+  ].forEach(f => {
+    const fw = el('div', { className: 'field' });
+    const lbl = el('label', { textContent: f.label });
+    const inp = el('input'); inp.type = 'text'; inp.id = f.id; inp.value = state.elpTrainer[f.key] || '';
+    inp.addEventListener('input', e => { state.elpTrainer[f.key] = e.target.value; });
+    fw.append(lbl, inp);
+    grid.append(fw);
+  });
+  trainerSection.append(grid);
+  wrap.append(trainerSection);
+
+  /* ── Note to Trainer ── */
+  const noteSection = el('div', { className: 'mt-section' });
+  noteSection.append(el('h3', { textContent: 'Note to Trainer' }));
+  noteSection.append(el('div', {
+    className: 'mt-note',
+    textContent: 'Any simulator malfunctions that have impeded the quality of training shall be entered in detail in SOCNET.'
+  }));
+  wrap.append(noteSection);
+
+  /* ── English Language Proficiency (ELP) rating table ── */
+  const elpSection = el('div', { className: 'mt-section' });
+  elpSection.append(el('h3', { textContent: 'English Language Proficiency (ELP)' }));
+
+  const table = el('table', { className: 'elp-table' });
+  const thead = el('thead');
+  const hrow = el('tr');
+  hrow.append(el('th', { textContent: 'Competency' }));
+  [1,2,3,4,5,6].forEach(n => hrow.append(el('th', { textContent: String(n) })));
+  hrow.append(el('th', { textContent: 'Comments' }));
+  thead.append(hrow);
+  table.append(thead);
+
+  const tbody = el('tbody');
+  ELP_ITEMS.forEach(item => {
+    const row = el('tr');
+    row.append(el('td', { className: 'elp-crit-label', textContent: item.label }));
+    [1,2,3,4,5,6].forEach(n => {
+      const td = el('td', { className: 'elp-score-cell' });
+      const chip = el('div', {
+        className: 'elp-score-chip' + (elp.scores[item.key] === n ? ' selected' + (n <= 3 ? ' low' : '') : ''),
+        textContent: String(n)
+      });
+      chip.setAttribute('role', 'button'); chip.setAttribute('tabindex', '0');
+      const pick = () => {
+        const newVal = (elp.scores[item.key] === n ? null : n);
+        elp.scores[item.key] = newVal;
+        // Auto-fill the standard justification text for this score — but
+        // only if the comment box is still on "auto" (empty, or still
+        // holding a previous standard comment the trainer hasn't edited).
+        if (newVal != null && elp.autoComment[item.key]) {
+          elp.comments[item.key] = ELP_COMMENT_BANK[item.key][newVal];
+        }
+        renderELP();
+      };
+      chip.addEventListener('click', pick);
+      chip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      td.append(chip);
+      row.append(td);
+    });
+    const tdComment = el('td');
+    const cmtInp = el('input', { className: 'elp-comment-input', type: 'text', placeholder: 'Comment…', value: elp.comments[item.key] || '' });
+    cmtInp.addEventListener('input', e => {
+      elp.comments[item.key] = e.target.value;
+      elp.autoComment[item.key] = false; // trainer is now typing their own words — protect it
+    });
+    tdComment.append(cmtInp);
+    // "Use standard comment" — only shows once a score is picked and the
+    // current text isn't already exactly the standard comment for it.
+    const currentScore = elp.scores[item.key];
+    if (currentScore != null && elp.comments[item.key] !== ELP_COMMENT_BANK[item.key][currentScore]) {
+      const resetLink = el('button', { className: 'elp-reset-comment', textContent: '↺ Use standard comment' });
+      resetLink.addEventListener('click', () => {
+        elp.comments[item.key] = ELP_COMMENT_BANK[item.key][currentScore];
+        elp.autoComment[item.key] = true;
+        renderELP();
+      });
+      tdComment.append(resetLink);
+    }
+    row.append(tdComment);
+    tbody.append(row);
+  });
+  table.append(tbody);
+  elpSection.append(table);
+
+  /* ── Overall Assessment Score (suggested Pass/Fail, trainer confirms) ── */
+  const overallBox = el('div', { className: 'elp-overall-box' });
+  overallBox.append(el('div', { className: 'elp-overall-hint', textContent: 'Overall Assessment Score is the lowest score from the above competency results (minimum pass level is 4).' }));
+  const pf = el('div', { className: 'elp-passfail' });
+  const scoreText = elp.lowestScore != null ? `ELP Score : ${elp.lowestScore}` : 'ELP Score : —';
+  pf.append(el('span', { className: 'elp-passfail-label', textContent: scoreText }));
+  const finalScore = elp.override || elp.suggested;
+  ['pass', 'fail'].forEach(val => {
+    const btn = el('button', { className: `elp-pf-btn ${val}` + (finalScore === val ? ' selected' : ''), textContent: val === 'pass' ? 'Pass' : 'Fail' });
+    btn.addEventListener('click', () => {
+      elp.override = (val === elp.suggested ? null : val);
+      renderELP();
+    });
+    pf.append(btn);
+  });
+  const suggestText = elp.suggested ? `(app suggests ${elp.suggested === 'pass' ? 'Pass' : 'Fail'})` : '(complete all six ratings for a suggestion)';
+  pf.append(el('span', { className: 'elp-pf-suggest', textContent: suggestText }));
+  overallBox.append(pf);
+  elpSection.append(overallBox);
+  wrap.append(elpSection);
+
+  /* ── Overall Comments ── */
+  const commentSection = el('div', { className: 'mt-section' });
+  commentSection.append(el('h3', { textContent: 'Overall Comments' }));
+  const cmt = el('textarea', { className: 'mt-comment', placeholder: 'Overall comments…', value: elp.overallComments || '' });
+  cmt.addEventListener('input', e => { elp.overallComments = e.target.value; });
+  commentSection.append(cmt);
+  wrap.append(commentSection);
+}
+
+/* Switch between Evaluation, Manoeuvre Training, and ELP Assessment views for the active trainee */
+function renderActiveView() {
+  const view = state.activeView[state.activeTrainee];
+  $('#evalView').style.display = view === 'eval' ? '' : 'none';
+  $('#mtView').style.display   = view === 'mt'   ? '' : 'none';
+  $('#elpView').style.display  = view === 'elp'  ? '' : 'none';
+  document.querySelectorAll('.view-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+  if (view === 'eval') render();
+  else if (view === 'mt') renderMT();
+  else renderELP();
+}
+
+document.querySelectorAll('.view-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.activeView[state.activeTrainee] = btn.dataset.view;
+    renderActiveView();
+  });
+});
+
+/* ═══════════════════════════════════════
    GRADE MATH
 ═══════════════════════════════════════ */
 function updateComp(key) {
-  const cs  = state.comps[key];
+  const cs  = current().comps[key];
   const cd  = COMP.find(c => c.key === key);
   const w   = descWeights(cd.obs.length);
 
-  // Check for any LTE/DTE outcomes
+  // Any LTE/DTE outcome pulls the SUGGESTION down and flags Root Cause.
+  // (This only sets the suggestion — the trainer can still override in either direction.)
   const lowObs = cs.obs.filter(o => o.outcome != null && o.outcome <= 2);
   if (lowObs.length) {
     cs.forcedBand = lowObs.some(o => o.outcome === 1) ? 1 : 2;
@@ -950,25 +1920,56 @@ function updateComp(key) {
     cs.forcedBand = null;
   }
 
-  // Weighted average (ignore NA / unset)
+  // Weighted average of the per-OB signal (outcome first so E reads as 4;
+  // else the –/0/+ working note. NA / unset ignored.)
   let sum = 0, wsum = 0;
   cs.obs.forEach((o, i) => {
-    const s = scoreForGrade(o.grade);
+    const s = scoreForOB(o);
     if (s != null) { sum += s * w[i]; wsum += w[i]; }
   });
   const avg = wsum > 0 ? sum / wsum : null;
-  cs.avg   = avg;
-  cs.grade = cs.forcedBand != null ? cs.forcedBand : (avg == null ? null : band(avg));
+  cs.avg = avg;
 
-  // Update header UI (may not exist yet if called before render)
-  const gvEl = document.getElementById(`gv-${key}`);
-  const avEl = document.getElementById(`av-${key}`);
-  const rcEl = document.getElementById(`rc-${key}`);
-  if (gvEl) gvEl.textContent = cs.grade != null ? String(cs.grade) : '—';
-  if (avEl) avEl.textContent = `avg ${fmt2(avg)}`;
-  if (rcEl) rcEl.style.display = cs.rootCause ? '' : 'none';
+  // App suggestion, then trainer's final grade
+  cs.suggested = cs.forcedBand != null ? cs.forcedBand : (avg == null ? null : band(avg));
+  if (cs.override != null && cs.override === cs.suggested) cs.override = null; // picking the suggestion isn't an override
+  cs.grade = cs.override != null ? cs.override : cs.suggested;
 
+  // Header UI (elements may not exist yet if called before render)
+  const sugEl = document.getElementById(`sug-${key}`);
+  const avEl  = document.getElementById(`av-${key}`);
+  const rcEl  = document.getElementById(`rc-${key}`);
+  const ovEl  = document.getElementById(`ovb-${key}`);
+  if (sugEl) sugEl.textContent  = cs.suggested != null ? String(cs.suggested) : '—';
+  if (avEl)  avEl.textContent   = fmt2(avg);
+  if (rcEl)  rcEl.style.display = cs.rootCause ? '' : 'none';
+  if (ovEl)  ovEl.style.display = cs.override != null ? 'inline-block' : 'none';
+
+  syncFinalPills(key);
   updateOverall();
+}
+
+function syncFinalPills(key) {
+  const cs  = current().comps[key];
+  const row = document.getElementById(`fp-${key}`);
+  if (row) row.querySelectorAll('.final-pill').forEach(p => {
+    const n = Number(p.dataset.val);
+    p.classList.toggle('is-final', cs.grade === n);
+    p.classList.toggle('is-suggested', cs.suggested === n);
+    p.classList.toggle('low', n <= 2);
+  });
+  const resetEl = document.getElementById(`reset-${key}`);
+  if (resetEl) resetEl.style.display = cs.override != null ? 'inline' : 'none';
+  const fpr = document.getElementById(`fpr-${key}`);
+  if (fpr) fpr.textContent = cs.grade != null
+    ? `Final grade: ${cs.grade}${cs.override != null ? ` — trainer override (app suggested ${cs.suggested})` : ' (app suggestion)'}`
+    : 'Final grade: —';
+}
+
+function setCompOverride(key, n) {
+  const cs = current().comps[key];
+  cs.override = (n === cs.suggested) ? null : n; // clicking the suggested value accepts it
+  updateComp(key);
 }
 
 function updateAll() {
@@ -976,30 +1977,88 @@ function updateAll() {
 }
 
 function updateOverall() {
-  let any1=false, any2=false, acc=0, cnt=0;
+  // Overall SUGGESTION is built from the final competency grades (which already
+  // include any per-competency overrides). Any competency finishing at 1 or 2
+  // pulls the overall suggestion to that low grade; otherwise round the mean.
+  const finals = [];
+  let any1 = false, any2 = false;
   COMP.forEach(c => {
-    const cs = state.comps[c.key];
-    if (cs.forcedBand === 1) any1 = true;
-    if (cs.forcedBand === 2) any2 = true;
-    if (cs.avg != null) { acc += cs.avg; cnt++; }
+    const g = current().comps[c.key].grade;
+    if (g != null) {
+      finals.push(g);
+      if (g === 1) any1 = true;
+      else if (g === 2) any2 = true;
+    }
   });
-  const oAvg   = cnt ? acc / cnt : null;
-  const oGrade = any1 ? 1 : any2 ? 2 : (oAvg == null ? null : band(oAvg));
+  const mean = finals.length ? finals.reduce((a, b) => a + b, 0) / finals.length : null;
+  const suggested = finals.length === 0 ? null
+                  : any1 ? 1
+                  : any2 ? 2
+                  : Math.round(mean);
 
-  $('#overallGradeBig').textContent  = oGrade != null ? String(oGrade) : '—';
-  $('#overallAvgSmall').textContent  = `Avg: ${fmt2(oAvg)}`;
-  $('#badgeAvg b').textContent       = fmt2(oAvg);
-  $('#badgeGrade b').textContent     = oGrade != null ? String(oGrade) : '—';
+  const ov = current().overall;
+  ov.avg = mean;
+  ov.suggested = suggested;
+  if (ov.override != null && ov.override === suggested) ov.override = null;
+  ov.grade = ov.override != null ? ov.override : suggested;
 
-  // Mini chips per competency
+  $('#overallGradeBig').textContent = ov.grade != null ? String(ov.grade) : '—';
+  $('#overallAvgSmall').textContent = `Avg of finals: ${fmt2(mean)}`;
+  $('#overallSug').textContent      = suggested != null ? String(suggested) : '—';
+  $('#badgeAvg b').textContent      = fmt2(mean);
+  $('#badgeGrade b').textContent    = ov.grade != null ? String(ov.grade) : '—';
+
+  const ovb = $('#overallOvBadge');
+  if (ovb) ovb.style.display = ov.override != null ? 'inline-flex' : 'none';
+  const ovReset = $('#overallReset');
+  if (ovReset) ovReset.style.display = ov.override != null ? 'inline' : 'none';
+
+  const orow = $('#overallPills');
+  if (orow) orow.querySelectorAll('.final-pill').forEach(p => {
+    const n = Number(p.dataset.val);
+    p.classList.toggle('is-final', ov.grade === n);
+    p.classList.toggle('is-suggested', ov.suggested === n);
+  });
+  const opr = $('#overallFinalPrint');
+  if (opr) opr.textContent = ov.grade != null
+    ? `Overall grade: ${ov.grade}${ov.override != null ? ` — trainer override (app suggested ${ov.suggested})` : ' (app suggestion)'}`
+    : 'Overall grade: —';
+
+  // Mini chips per competency (final grade; amber if low, blue if overridden)
   const grid = $('#overallCompGrid');
   grid.innerHTML = '';
   COMP.forEach(c => {
-    const cs = state.comps[c.key];
-    const chip = el('div', { className: 'overall-comp-chip' + (cs.forcedBand ? ' forced' : '') });
+    const cs = current().comps[c.key];
+    const cls = 'overall-comp-chip'
+      + (cs.grade != null && cs.grade <= 2 ? ' forced' : '')
+      + (cs.override != null ? ' ov' : '');
+    const chip = el('div', { className: cls });
     chip.innerHTML = `<span class="occ-title">${c.title.split(' ').slice(0,2).join(' ')}</span><span class="occ-grade">${cs.grade ?? '—'}</span>`;
     grid.append(chip);
   });
+}
+
+function buildOverallPills() {
+  const row = $('#overallPills');
+  if (!row || row.dataset.built) return;
+  [1,2,3,4,5].forEach(n => {
+    const pill = el('div', { className: 'final-pill on-dark', textContent: String(n) });
+    pill.dataset.val = n;
+    pill.setAttribute('role', 'button'); pill.setAttribute('tabindex', '0');
+    const pick = () => {
+      const ov = current().overall;
+      ov.override = (n === ov.suggested) ? null : n;
+      updateOverall();
+    };
+    pill.addEventListener('click', pick);
+    pill.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    row.append(pill);
+  });
+  const reset = el('button', { className: 'reset-suggest', id: 'overallReset', textContent: 'use suggestion' });
+  reset.style.color = '#fff';
+  reset.addEventListener('click', () => { current().overall.override = null; updateOverall(); });
+  row.append(reset);
+  row.dataset.built = '1';
 }
 
 /* ═══════════════════════════════════════
@@ -1013,41 +2072,120 @@ $('#compactBtn').addEventListener('click', () => {
 $('#printBtn').addEventListener('click', () => window.print());
 
 $('#clearBtn').addEventListener('click', () => {
-  if (!confirm('Clear all grading entries? This cannot be undone.')) return;
+  if (!confirm('Clear all grading entries for both trainees? This cannot be undone.')) return;
   initState();
-  render();
+  syncTraineeUI();
+  renderActiveView();
 });
 
+const STORAGE_KEY = 'ftg_grader_v2';
+
 $('#saveBtn').addEventListener('click', () => {
+  // Make sure the currently-visible trainee's live field values are captured
+  // into state before we serialize both trainees.
+  PROFILE_FIELDS.forEach(f => {
+    const inp = document.getElementById(f.id);
+    if (inp) current().profile[f.key] = inp.value;
+  });
+  current().overall.comment = $('#overallComment').value;
+
   const payload = {
-    v: 2,
+    v: 7,
     session: {
-      trainee:  $('#traineeNum').value,
       trainer:  $('#trainerNum').value,
       name:     $('#sessionName').value,
       exercise: $('#exerciseNum').value,
       date:     $('#sessionDate').value,
     },
-    comps: state.comps
+    activeTrainee: state.activeTrainee,
+    activeView: state.activeView,
+    elpTrainer: state.elpTrainer,
+    trainees: {
+      1: {
+        profile: state.trainees[1].profile,
+        comps: state.trainees[1].comps,
+        overall: { override: state.trainees[1].overall.override, comment: state.trainees[1].overall.comment },
+        mt: state.trainees[1].mt,
+        elp: state.trainees[1].elp
+      },
+      2: {
+        profile: state.trainees[2].profile,
+        comps: state.trainees[2].comps,
+        overall: { override: state.trainees[2].overall.override, comment: state.trainees[2].overall.comment },
+        mt: state.trainees[2].mt,
+        elp: state.trainees[2].elp
+      }
+    }
   };
-  localStorage.setItem('ftg_v2', JSON.stringify(payload));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   alert('Saved to this browser/device.');
 });
 
 $('#loadBtn').addEventListener('click', () => {
-  const raw = localStorage.getItem('ftg_v2');
+  const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) { alert('No saved session found.'); return; }
   try {
     const payload = JSON.parse(raw);
     if (payload.session) {
-      $('#traineeNum').value  = payload.session.trainee || '';
       $('#trainerNum').value  = payload.session.trainer || '';
       $('#sessionName').value = payload.session.name || '';
       $('#exerciseNum').value = payload.session.exercise || '';
       $('#sessionDate').value = payload.session.date || '';
     }
-    if (payload.comps) Object.assign(state.comps, payload.comps);
-    render();
+    if (payload.elpTrainer) Object.assign(state.elpTrainer, payload.elpTrainer);
+
+    if (payload.trainees) {
+      // v5+: full profile object. v4: only had a bare staffNum string — map
+      // that into the new profile.companyId field so old saves still load.
+      [1, 2].forEach(n => {
+        const saved = payload.trainees[n];
+        if (!saved) return;
+        if (saved.profile) {
+          Object.assign(state.trainees[n].profile, saved.profile);
+        } else if (saved.staffNum != null) {
+          state.trainees[n].profile.companyId = saved.staffNum;
+        }
+        if (saved.comps) Object.assign(state.trainees[n].comps, saved.comps);
+        state.trainees[n].overall.override = saved.overall?.override ?? null;
+        state.trainees[n].overall.comment  = saved.overall?.comment ?? '';
+        // mt only exists from v6 onward — older saves simply start with a fresh MT section
+        if (saved.mt) {
+          state.trainees[n].mt.objectives   = saved.mt.objectives?.length ? saved.mt.objectives : [makeMTObjective()];
+          state.trainees[n].mt.overallComment = saved.mt.overallComment || '';
+          if (saved.mt.compRows) Object.assign(state.trainees[n].mt.compRows, saved.mt.compRows);
+          if (saved.mt.efato) Object.assign(state.trainees[n].mt.efato, saved.mt.efato);
+        }
+        // elp only exists from v7 onward — older saves simply start with a fresh ELP section
+        if (saved.elp) {
+          if (saved.elp.scores) Object.assign(state.trainees[n].elp.scores, saved.elp.scores);
+          if (saved.elp.comments) Object.assign(state.trainees[n].elp.comments, saved.elp.comments);
+          if (saved.elp.autoComment) {
+            Object.assign(state.trainees[n].elp.autoComment, saved.elp.autoComment);
+          } else if (saved.elp.comments) {
+            // Older saves (pre auto-comment feature) — treat any existing
+            // comment text as manually written, so it's protected from now on.
+            ELP_ITEMS.forEach(i => {
+              state.trainees[n].elp.autoComment[i.key] = !saved.elp.comments[i.key];
+            });
+          }
+          state.trainees[n].elp.override = saved.elp.override ?? null;
+          state.trainees[n].elp.overallComments = saved.elp.overallComments || '';
+        }
+      });
+      state.activeTrainee = payload.activeTrainee || 1;
+      state.activeView = payload.activeView || { 1: 'eval', 2: 'eval' };
+    } else if (payload.comps) {
+      // Backwards-compatible: even older single-trainee saves land on Trainee 1
+      state.trainees[1].profile.companyId = payload.session?.trainee || '';
+      Object.assign(state.trainees[1].comps, payload.comps);
+      state.trainees[1].overall.override = payload.overall?.override ?? null;
+      state.trainees[1].overall.comment  = payload.overall?.comment ?? '';
+      state.activeTrainee = 1;
+      state.activeView = { 1: 'eval', 2: 'eval' };
+    }
+
+    syncTraineeUI();
+    renderActiveView();
   } catch(e) { alert('Could not load saved data — it may be corrupted.'); }
 });
 
@@ -1055,7 +2193,18 @@ $('#loadBtn').addEventListener('click', () => {
 $('#sessionDate').valueAsDate = new Date();
 
 /* ── Boot ── */
-render();
+buildOverallPills();
+syncTraineeUI();
+renderActiveView();
+
+/* ── PWA: register service worker for offline support & installability ── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>
